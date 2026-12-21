@@ -88,6 +88,7 @@ Commit e push só quando o usuário pedir explicitamente (e **sempre** validar c
 - **Header mobile:** `Header.tsx` já embute o `@media (max-width: 600px)` com `.header-*`/`.signout-text`/`.sb-u` para evitar overflow horizontal em 320–360px.
 - **Anti-zoom mobile:** inputs sem `font-size: 16px` no iOS dão zoom automático (coberto globalmente em `globals.css` + `viewport` em `layout.tsx`).
 - **Erro 413 na geração DOCX:** corpo JSON >4,5 MB (fotos em base64). Esclerometria recomprime as imagens em níveis até caber em 4 MB (`montarPayload` em `esclerometria/page.tsx`); replicar o padrão em módulos que enviem fotos no corpo.
+- **Minificador SWC corrompe XML de DOCX:** concatenação longa de template literals com `${const * 2}` foi "dobrada" errado no `next build` (sumiu `" w:type="dxa"/>…</w:tblPr>` do memorial de esclerometria) — testes Vitest não pegam. Montar XML com array + `.join('')` e conferir o chunk em `.next/server`.
 - **Build no Next 15:** `npm run dev` ignora erros de tipo que quebram `npx next build` na Vercel.
 
 ## Testes e build

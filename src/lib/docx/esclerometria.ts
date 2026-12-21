@@ -328,23 +328,20 @@ export function injetarMemorial(
     linhas += `<w:tr>${celulaEsq}${celulaDir}</w:tr>`;
   }
 
-  const novaTabela =
-    `<w:tbl>` +
-    `<w:tblPr>` +
-    `<w:tblW w:w="${larguraColunaDxa * 2}" w:type="dxa"/>` +
-    `<w:jc w:val="center"/>` +
-    `<w:tblBorders>` +
-    `<w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/>` +
-    `<w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/>` +
-    `<w:bottom w:val="none" w:sz="0" w:space="0" w:color="auto"/>` +
-    `<w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/>` +
-    `<w:insideH w:val="none" w:sz="0" w:space="0" w:color="auto"/>` +
-    `<w:insideV w:val="none" w:sz="0" w:space="0" w:color="auto"/>` +
-    `</w:tblBorders>` +
-    `</w:tblPr>` +
-    `<w:tblGrid><w:gridCol w:w="${larguraColunaDxa}"/><w:gridCol w:w="${larguraColunaDxa}"/></w:tblGrid>` +
-    linhas +
-    `</w:tbl>`;
+  // Montado com array + join: o minificador SWC do `next build` fazia constant folding
+  // incorreto da concatenação de template literals e apagava `" w:type="dxa"/>…</w:tblPr>`.
+  const bordaNone = (lado: string) => `<w:${lado} w:val="none" w:sz="0" w:space="0" w:color="auto"/>`;
+  const novaTabela = [
+    '<w:tbl><w:tblPr>',
+    `<w:tblW w:w="${larguraColunaDxa * 2}" w:type="dxa"/>`,
+    '<w:jc w:val="center"/>',
+    '<w:tblBorders>',
+    ...['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(bordaNone),
+    '</w:tblBorders></w:tblPr>',
+    `<w:tblGrid><w:gridCol w:w="${larguraColunaDxa}"/><w:gridCol w:w="${larguraColunaDxa}"/></w:tblGrid>`,
+    linhas,
+    '</w:tbl>',
+  ].join('');
 
   const docFile = zip.file('word/document.xml');
   if (!docFile) return;
