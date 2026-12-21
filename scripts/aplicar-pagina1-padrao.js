@@ -9,6 +9,8 @@
 //   - Página 1: tabela de identificação (CLIENTE / OBRA / ATT. + DATA DE EMISSÃO / ENDEREÇO),
 //     quadro NORMA(S) DE REFERÊNCIA e faixa cinza ENSAIO DE [[nome_ensaio]] (sem capa e sem sumário)
 //   - Esclerometria: atualiza NBR 7584:2012 -> NBR 7584:2026 em todo o documento
+//   - Esclerometria: tabela da bigorna com cabeçalho azul/branco (igual à de resultados) e
+//     'RESULTADOS DE ENSAIO' iniciando em página nova
 //   - Resistividade: mantém a Tabela 1 (valores indicativos de corrosão) inteira na mesma página
 //   - Rodapé final: quadro em tabela com NOTAS (opcional, célula mesclada no topo) +
 //     assinaturas duplas em células bordadas (João Ribeiro de Carvalho + Engenheiro do ensaio)
@@ -29,6 +31,7 @@ const MODELOS = [
     tituloHeader: 'ENSAIO DE ESCLEROMETRIA',
     joaoRelId: 'rId13',
     atualizarNorma2026: true,
+    esclerometriaLayout: true,
     normas: [
       'NBR 7584:2026 – Concreto endurecido – Avaliação da dureza superficial pelo esclerômetro de reflexão – Método de ensaio',
     ],
@@ -52,7 +55,7 @@ function esc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-function rpr({ bold, italic, size = 16, caps } = {}) {
+function rpr({ bold, italic, size = 22, caps } = {}) {
   let x = '<w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>';
   if (bold) x += '<w:b/><w:bCs/>';
   if (italic) x += '<w:i/><w:iCs/>';
@@ -135,9 +138,9 @@ function montarHeaderXml(tituloHeader) {
 
   const tituloPara =
     '<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="2" w:color="000000"/></w:pBdr>' +
-    `<w:spacing w:before="0" w:after="20"/><w:jc w:val="right"/></w:pPr>${run(tituloHeader, { bold: true, size: 21 })}</w:p>`;
+    `<w:spacing w:before="0" w:after="20"/><w:jc w:val="right"/></w:pPr>${run(tituloHeader, { bold: true, size: 22 })}</w:p>`;
 
-  const rltPara = para(run('[[num_rlt]]', { size: 17 }), { jc: 'right', before: 10, after: 0 });
+  const rltPara = para(run('[[num_rlt]]', { size: 22 }), { jc: 'right', before: 10, after: 0 });
   const borderBottom = { top: NONE, bottom: B_MED, left: NONE, right: NONE };
 
   const headerTbl = tbl([1900, 3100], [
@@ -160,31 +163,31 @@ function montarPagina1(normas) {
   const rot = t => para(run(t, { bold: true }), pOpts);
   const val = (t, jc = 'left') => para(run(t), { ...pOpts, jc });
 
-  // 1. Identificação (mesmas proporções da aderência: 650 / 2450 / 950 / 950)
-  const id = tbl([650, 2450, 950, 950], [
-    trow([tc(650, rot('CLIENTE:'), { borders: linha }), tc(4350, val('[[cliente]]'), { gridSpan: 3, borders: linha })]),
-    trow([tc(650, rot('OBRA:'), { borders: linha }), tc(4350, val('[[obra]]'), { gridSpan: 3, borders: linha })]),
+  // 1. Identificação (colunas 950 / 2000 / 1200 / 850 para texto em 11 pt)
+  const id = tbl([950, 2000, 1200, 850], [
+    trow([tc(950, rot('CLIENTE:'), { borders: linha }), tc(4050, val('[[cliente]]'), { gridSpan: 3, borders: linha })]),
+    trow([tc(950, rot('OBRA:'), { borders: linha }), tc(4050, val('[[obra]]'), { gridSpan: 3, borders: linha })]),
     trow([
-      tc(650, rot('ATT.:'), { borders: linha }),
-      tc(2450, val('[[att]]'), { borders: linha }),
-      tc(950, para(run('DATA DE EMISSÃO:', { bold: true }), { ...pOpts, jc: 'right' }), { borders: linha }),
-      tc(950, val('[[data_emissao]]', 'center'), { borders: linha }),
+      tc(950, rot('ATT.:'), { borders: linha }),
+      tc(2000, val('[[att]]'), { borders: linha }),
+      tc(1200, para(run('DATA DE EMISSÃO:', { bold: true }), { ...pOpts, jc: 'right' }), { borders: linha }),
+      tc(850, val('[[data_emissao]]', 'center'), { borders: linha }),
     ]),
-    trow([tc(650, rot('ENDEREÇO:'), { borders: linha }), tc(4350, val('[[endereco]]'), { gridSpan: 3, borders: linha })]),
+    trow([tc(950, rot('ENDEREÇO:'), { borders: linha }), tc(4050, val('[[endereco]]'), { gridSpan: 3, borders: linha })]),
   ]);
 
   // 2. Normas de referência (rótulo mesclado verticalmente à esquerda)
   const normasRows = normas.map((n, i) => trow([
     i === 0
-      ? tc(1050, para(run('NORMA(S) DE REFERÊNCIA:', { bold: true, size: 15 }), { ...pOpts, jc: 'center' }), { vMerge: 'restart' })
+      ? tc(1050, para(run('NORMA(S) DE REFERÊNCIA:', { bold: true, size: 22 }), { ...pOpts, jc: 'center' }), { vMerge: 'restart' })
       : tc(1050, '', { vMerge: 'continue' }),
-    tc(3950, para(run(n, { size: 15 }), pOpts)),
+    tc(3950, para(run(n, { size: 22 }), pOpts)),
   ]));
   const normasTbl = tbl([1050, 3950], normasRows, { mar: 10 });
 
   // 3. Faixa cinza com o título do ensaio
   const titulo = tbl([5000], [
-    trow([tc(5000, para(run('ENSAIO DE [[nome_ensaio]]', { bold: true, size: 17, caps: true }), { ...pOpts, jc: 'center' }), {
+    trow([tc(5000, para(run('ENSAIO DE [[nome_ensaio]]', { bold: true, size: 22, caps: true }), { ...pOpts, jc: 'center' }), {
       shade: GRAY_BG, borders: { top: B_MED, bottom: B_MED, left: B_MED, right: B_MED },
     })]),
   ], { borders: 'outer' });
@@ -213,20 +216,20 @@ function celulasAssinatura(joaoRelId, docPrId, topBorder) {
   return [
     tc(2500, [
       para(joaoAssinaturaDrawing(joaoRelId, docPrId), { jc: 'center', before: 20, after: 10 }),
-      para(run('___________________________________', { size: 14 }), { jc: 'center' }),
-      para(run('João Ribeiro de Carvalho', { bold: true, italic: true, size: 15 }), { jc: 'center' }),
-      para(run('Engenheiro Civil', { size: 14 }), { jc: 'center' }),
-      para(run('CREA Nº49780 – PE', { size: 14 }), { jc: 'center' }),
+      para(run('___________________________________', { size: 22 }), { jc: 'center' }),
+      para(run('João Ribeiro de Carvalho', { bold: true, italic: true, size: 22 }), { jc: 'center' }),
+      para(run('Engenheiro Civil', { size: 22 }), { jc: 'center' }),
+      para(run('CREA Nº49780 – PE', { size: 22 }), { jc: 'center' }),
     ], {
       vAlign: 'bottom',
       borders: { top: topBorder, bottom: B_MED, left: B_MED, right: B_THIN },
     }),
     tc(2500, [
-      para(run('[[resp_assinatura]]', { size: 14 }), { jc: 'center', before: 20, after: 10 }),
-      para(run('___________________________________', { size: 14 }), { jc: 'center' }),
-      para(run('[[resp_nome]]', { bold: true, italic: true, size: 15 }), { jc: 'center' }),
-      para(run('Engenheiro Civil', { size: 14 }), { jc: 'center' }),
-      para(run('CREA Nº [[resp_crea]]', { size: 14 }), { jc: 'center' }),
+      para(run('[[resp_assinatura]]', { size: 22 }), { jc: 'center', before: 20, after: 10 }),
+      para(run('___________________________________', { size: 22 }), { jc: 'center' }),
+      para(run('[[resp_nome]]', { bold: true, italic: true, size: 22 }), { jc: 'center' }),
+      para(run('Engenheiro Civil', { size: 22 }), { jc: 'center' }),
+      para(run('CREA Nº [[resp_crea]]', { size: 22 }), { jc: 'center' }),
     ], {
       vAlign: 'bottom',
       borders: { top: topBorder, bottom: B_MED, left: B_THIN, right: B_MED },
@@ -240,8 +243,8 @@ function montarQuadroNotasAssinaturas(joaoRelId) {
   const comNotas = tbl([2500, 2500], [
     trow([
       tc(5000, [
-        para(run('NOTAS:', { bold: true, size: 15 }), { jc: 'left', after: 20, keepNext: true }),
-        para(run('[[notas]]', { size: 14 }), { jc: 'left', indentLeft: 60, keepNext: true }),
+        para(run('NOTAS:', { bold: true, size: 22 }), { jc: 'left', after: 20, keepNext: true }),
+        para(run('[[notas]]', { size: 22 }), { jc: 'left', indentLeft: 60, keepNext: true }),
       ], {
         gridSpan: 2, vAlign: 'top',
         borders: { top: B_MED, bottom: B_THIN, left: B_MED, right: B_MED },
@@ -295,6 +298,43 @@ function manterTabelaJunta(xml, marcadorTexto) {
   return xml.slice(0, tStart) + novaTbl + xml.slice(tEnd);
 }
 
+// ── Esclerometria: tabela da bigorna no padrão azul/branco + resultados em página nova ──
+const AZUL_TABELA = '002060';
+
+function estilizarTabelaBigorna(xml) {
+  const mIdx = xml.indexOf('[[b1]]');
+  if (mIdx < 0) throw new Error('Tabela da bigorna ([[b1]]) não encontrada');
+  const tStart = xml.lastIndexOf('<w:tbl>', mIdx);
+  const tEnd = xml.indexOf('</w:tbl>', mIdx) + '</w:tbl>'.length;
+  const tblXml = xml.slice(tStart, tEnd);
+  const trMatch = tblXml.match(/<w:tr\b[\s\S]*?<\/w:tr>/);
+  if (!trMatch) throw new Error('Linha de cabeçalho da bigorna não encontrada');
+  const tr = trMatch[0];
+  if (tr.includes(`w:fill="${AZUL_TABELA}"`)) return xml; // já aplicado
+
+  const novoTr = tr
+    .replace(/<w:tcPr>([\s\S]*?)<\/w:tcPr>/g, (m, inner) => {
+      const shd = `<w:shd w:val="clear" w:color="auto" w:fill="${AZUL_TABELA}"/>`;
+      const vc = inner.includes('<w:vAlign') ? inner : inner + '<w:vAlign w:val="center"/>';
+      return `<w:tcPr>${vc.replace('<w:vAlign', shd + '<w:vAlign')}</w:tcPr>`;
+    })
+    .replace(/<w:bCs\/><w:sz /g, '<w:bCs/><w:color w:val="FFFFFF" w:themeColor="background1"/><w:sz ');
+  return xml.slice(0, tStart) + tblXml.replace(tr, novoTr) + xml.slice(tEnd);
+}
+
+function resultadosEmNovaPagina(xml) {
+  const idx = xml.indexOf('RESULTADOS DE ENSAIO</w:t>');
+  if (idx < 0) throw new Error('Título "RESULTADOS DE ENSAIO" não encontrado');
+  const pStart = xml.lastIndexOf('<w:p ', idx);
+  const pPrEnd = xml.indexOf('</w:pPr>', pStart);
+  const pPr = xml.slice(pStart, pPrEnd);
+  if (pPr.includes('<w:pageBreakBefore/>')) return xml;
+  const styleTag = pPr.match(/<w:pStyle\b[^>]*\/>/);
+  if (!styleTag) throw new Error('pStyle do título de resultados não encontrado');
+  const pos = pStart + pPr.indexOf(styleTag[0]) + styleTag[0].length;
+  return xml.slice(0, pos) + '<w:pageBreakBefore/>' + xml.slice(pos);
+}
+
 // ── Remove imagens que ficaram sem uso (fundo da capa antiga) ──
 function limparImagensOrfas(zip, docXml) {
   const relsPath = 'word/_rels/document.xml.rels';
@@ -319,7 +359,7 @@ function limparImagensOrfas(zip, docXml) {
   return removidas.length;
 }
 
-for (const { arquivo, tituloHeader, joaoRelId, atualizarNorma2026, manterTabela1Junta, normas } of MODELOS) {
+for (const { arquivo, tituloHeader, joaoRelId, atualizarNorma2026, esclerometriaLayout, manterTabela1Junta, normas } of MODELOS) {
   const file = path.join(__dirname, '..', 'public', arquivo);
   const zip = new PizZip(fs.readFileSync(file));
   let xml = zip.file('word/document.xml').asText();
@@ -334,6 +374,11 @@ for (const { arquivo, tituloHeader, joaoRelId, atualizarNorma2026, manterTabela1
   // 2. Atualiza norma 2012 -> 2026 na esclerometria
   if (atualizarNorma2026) {
     xml = xml.replace(/NBR 7584:2012/g, 'NBR 7584:2026');
+  }
+
+  if (esclerometriaLayout) {
+    xml = estilizarTabelaBigorna(xml);
+    xml = resultadosEmNovaPagina(xml);
   }
 
   // 3. Mantém Tabela 1 da resistividade junta em uma página

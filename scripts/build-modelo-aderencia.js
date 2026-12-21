@@ -159,26 +159,26 @@ function tbl(colWidths, rowsXml, { borders = 'box', cellMarginTop = 18, cellMarg
 const parts = [];
 
 // 1.1 Identificação (CLIENTE / OBRA / CONSTRUTORA + DATA / ENDEREÇO)
-const idCols = [650, 2450, 950, 950];
+const idCols = [950, 2000, 1200, 850];
 const bRowLine = { top: B_THIN, bottom: B_THIN, left: B_NONE, right: B_NONE };
 parts.push(tbl(idCols, [
   trow([
-    tc(idCols[0], 'CLIENTE:', { bold: true, align: 'left', size: 16, borders: bRowLine }),
-    tc(idCols[1] + idCols[2] + idCols[3], '[[cliente]]', { align: 'left', size: 16, gridSpan: 3, borders: bRowLine }),
+    tc(idCols[0], 'CLIENTE:', { bold: true, align: 'left', size: 22, borders: bRowLine }),
+    tc(idCols[1] + idCols[2] + idCols[3], '[[cliente]]', { align: 'left', size: 22, gridSpan: 3, borders: bRowLine }),
   ]),
   trow([
-    tc(idCols[0], 'OBRA:', { bold: true, align: 'left', size: 16, borders: bRowLine }),
-    tc(idCols[1] + idCols[2] + idCols[3], '[[obra]]', { align: 'left', size: 16, gridSpan: 3, borders: bRowLine }),
+    tc(idCols[0], 'OBRA:', { bold: true, align: 'left', size: 22, borders: bRowLine }),
+    tc(idCols[1] + idCols[2] + idCols[3], '[[obra]]', { align: 'left', size: 22, gridSpan: 3, borders: bRowLine }),
   ]),
   trow([
-    tc(idCols[0], 'CONSTRUTORA:', { bold: true, align: 'left', size: 16, borders: bRowLine }),
-    tc(idCols[1], '[[construtora]]', { align: 'left', size: 16, borders: bRowLine }),
-    tc(idCols[2], 'DATA DE EMISSÃO:', { bold: true, align: 'right', size: 16, borders: bRowLine }),
-    tc(idCols[3], '[[data_emissao]]', { align: 'center', size: 16, borders: bRowLine }),
+    tc(idCols[0], 'CONSTRUTORA:', { bold: true, align: 'left', size: 22, borders: bRowLine }),
+    tc(idCols[1], '[[construtora]]', { align: 'left', size: 22, borders: bRowLine }),
+    tc(idCols[2], 'DATA DE EMISSÃO:', { bold: true, align: 'right', size: 22, borders: bRowLine }),
+    tc(idCols[3], '[[data_emissao]]', { align: 'center', size: 22, borders: bRowLine }),
   ]),
   trow([
-    tc(idCols[0], 'ENDEREÇO:', { bold: true, align: 'left', size: 16, borders: bRowLine }),
-    tc(idCols[1] + idCols[2] + idCols[3], '[[endereco]]', { align: 'left', size: 16, gridSpan: 3, borders: bRowLine }),
+    tc(idCols[0], 'ENDEREÇO:', { bold: true, align: 'left', size: 22, borders: bRowLine }),
+    tc(idCols[1] + idCols[2] + idCols[3], '[[endereco]]', { align: 'left', size: 22, gridSpan: 3, borders: bRowLine }),
   ]),
 ], { borders: 'none', cellMarginTop: 14, cellMarginBottom: 14 }));
 
@@ -187,38 +187,38 @@ parts.push(para('', { spacingBefore: 20, spacingAfter: 20, line: 80 }));
 // 1.2 Bloco NORMA(S) DE REFERÊNCIA (rótulo à esquerda + checkboxes à direita)
 function chkRuns(campo) {
   return [
-    run('[[#' + campo + ']]☒[[/' + campo + ']]', { bold: true, size: 18 }),
-    run('[[^' + campo + ']]☐[[/' + campo + ']]', { size: 18 }),
+    run('[[#' + campo + ']]☒[[/' + campo + ']]', { bold: true, size: 22 }),
+    run('[[^' + campo + ']]☐[[/' + campo + ']]', { size: 22 }),
   ];
 }
 
 function normaRow(firstRow, campo, texto) {
   const leftCell = firstRow
     ? tc(1050, [
-        para(run('NORMA(S) DE REFERÊNCIA:', { bold: true, size: 15 }), { jc: 'center', spacingAfter: 20 }),
-        para(run('(Marcar a Norma Utilizada)', { size: 14 }), { jc: 'center' }),
+        para(run('NORMA(S) DE REFERÊNCIA:', { bold: true, size: 22 }), { jc: 'center', spacingAfter: 20 }),
+        para(run('(Marcar a Norma Utilizada)', { size: 22 }), { jc: 'center' }),
       ], { vMerge: 'restart', vAlign: 'center' })
     : tc(1050, '', { vMerge: 'continue' });
   return trow([
     leftCell,
-    tc(170, chkRuns(campo), { align: 'center', vAlign: 'top' }),
-    tc(3780, texto, { align: 'left', vAlign: 'center', size: 15 }),
+    tc(230, chkRuns(campo), { align: 'center', vAlign: 'top' }),
+    tc(3720, texto, { align: 'left', vAlign: 'center', size: 22 }),
   ]);
 }
 
-const normasCols = [1050, 170, 3780];
+const normasCols = [1050, 230, 3720];
 parts.push(tbl(normasCols, [
   normaRow(true, 'nbr135281', 'NBR 13528-1:2019 – Revestimento de paredes de argamassas inorgânicas – Determinação da resistência de aderência à tração – parte 1: Requisitos gerais'),
   trow([
     tc(1050, '', { vMerge: 'continue' }),
-    tc(170, ''),
-    tc(3780, [
+    tc(230, ''),
+    tc(3720, [
       para([
-        run('        '),
+        run("        ", { size: 22 }),
         ...chkRuns('parte2'),
-        run(' Parte 2 – Aderência ao substrato          ', { size: 15 }),
+        run(' Parte 2 – Aderência ao substrato          ', { size: 22 }),
         ...chkRuns('parte3'),
-        run(' Parte 3 – Aderência superficial', { size: 15 }),
+        run(' Parte 3 – Aderência superficial', { size: 22 }),
       ], { jc: 'left' }),
     ], { align: 'left' }),
   ]),
@@ -763,10 +763,10 @@ parts.push(para('', { spacingBefore: 40, spacingAfter: 20, line: 80 }));
 parts.push(tbl([2500, 2500], [
   trow([
     tc(5000, [
-      para(run('NOTAS:', { bold: true, size: 15 }), { jc: 'left', spacingAfter: 20, keepNext: true }),
-      para(run('1. Este relatório tem resultados restritos, aplicam-se apenas aos corpos de prova ensaiados.', { size: 14 }), { jc: 'left', indentLeft: 60, spacingAfter: 15, keepNext: true }),
-      para(run('2. Este relatório só deverá ser reproduzido por completo, e mediante expressa autorização do laboratório.', { size: 14 }), { jc: 'left', indentLeft: 60, spacingAfter: 15, keepNext: true }),
-      para(run('3. Este relatório atende aos requisitos de acreditação da Cgcre (Coordenação Geral de Acreditação do Inmetro), que avaliou a competência do laboratório.', { size: 14 }), { jc: 'left', indentLeft: 60, keepNext: true }),
+      para(run('NOTAS:', { bold: true, size: 22 }), { jc: 'left', spacingAfter: 20, keepNext: true }),
+      para(run('1. Este relatório tem resultados restritos, aplicam-se apenas aos corpos de prova ensaiados.', { size: 22 }), { jc: 'left', indentLeft: 60, spacingAfter: 15, keepNext: true }),
+      para(run('2. Este relatório só deverá ser reproduzido por completo, e mediante expressa autorização do laboratório.', { size: 22 }), { jc: 'left', indentLeft: 60, spacingAfter: 15, keepNext: true }),
+      para(run('3. Este relatório atende aos requisitos de acreditação da Cgcre (Coordenação Geral de Acreditação do Inmetro), que avaliou a competência do laboratório.', { size: 22 }), { jc: 'left', indentLeft: 60, keepNext: true }),
     ], {
       align: 'left', vAlign: 'top', gridSpan: 2,
       borders: { top: B_MED, bottom: B_THIN, left: B_MED, right: B_MED },
@@ -775,20 +775,20 @@ parts.push(tbl([2500, 2500], [
   trow([
     tc(2500, [
       para(joaoAssinaturaDrawing, { jc: 'center', spacingBefore: 20, spacingAfter: 10 }),
-      para(run('___________________________________', { size: 14 }), { jc: 'center' }),
-      para(run('João Ribeiro de Carvalho', { bold: true, italic: true, size: 15 }), { jc: 'center' }),
-      para(run('Engenheiro Civil', { size: 14 }), { jc: 'center' }),
-      para(run('CREA Nº49780 – PE', { size: 14 }), { jc: 'center' }),
+      para(run('___________________________________', { size: 22 }), { jc: 'center' }),
+      para(run('João Ribeiro de Carvalho', { bold: true, italic: true, size: 22 }), { jc: 'center' }),
+      para(run('Engenheiro Civil', { size: 22 }), { jc: 'center' }),
+      para(run('CREA Nº49780 – PE', { size: 22 }), { jc: 'center' }),
     ], {
       align: 'center', vAlign: 'bottom',
       borders: { top: B_THIN, bottom: B_MED, left: B_MED, right: B_THIN },
     }),
     tc(2500, [
-      para(run('[[resp_assinatura]]', { size: 14 }), { jc: 'center', spacingBefore: 20, spacingAfter: 10 }),
-      para(run('___________________________________', { size: 14 }), { jc: 'center' }),
-      para(run('[[resp_nome]]', { bold: true, italic: true, size: 15 }), { jc: 'center' }),
-      para(run('Engenheiro Civil', { size: 14 }), { jc: 'center' }),
-      para(run('CREA Nº [[resp_crea]]', { size: 14 }), { jc: 'center' }),
+      para(run('[[resp_assinatura]]', { size: 22 }), { jc: 'center', spacingBefore: 20, spacingAfter: 10 }),
+      para(run('___________________________________', { size: 22 }), { jc: 'center' }),
+      para(run('[[resp_nome]]', { bold: true, italic: true, size: 22 }), { jc: 'center' }),
+      para(run('Engenheiro Civil', { size: 22 }), { jc: 'center' }),
+      para(run('CREA Nº [[resp_crea]]', { size: 22 }), { jc: 'center' }),
     ], {
       align: 'center', vAlign: 'bottom',
       borders: { top: B_THIN, bottom: B_MED, left: B_THIN, right: B_MED },
@@ -815,9 +815,9 @@ const headerXml =
         borders: { top: B_NONE, bottom: B_MED, left: B_NONE, right: B_NONE },
       }),
       tc(3100, [
-        para(run('ENSAIO DE RESISTÊNCIA DE ADERÊNCIA À TRAÇÃO EM', { bold: true, size: 21 }), { jc: 'right', spacingAfter: 10 }),
-        `<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="2" w:color="000000"/></w:pBdr><w:spacing w:before="0" w:after="20"/><w:jc w:val="right"/></w:pPr>${run('REVESTIMENTO', { bold: true, size: 21 })}</w:p>`,
-        para(run('[[num_rlt]]', { size: 17 }), { jc: 'right', spacingBefore: 10 }),
+        para(run('ENSAIO DE RESISTÊNCIA DE ADERÊNCIA À TRAÇÃO EM', { bold: true, size: 22 }), { jc: 'right', spacingAfter: 10 }),
+        `<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="2" w:color="000000"/></w:pBdr><w:spacing w:before="0" w:after="20"/><w:jc w:val="right"/></w:pPr>${run('REVESTIMENTO', { bold: true, size: 22 })}</w:p>`,
+        para(run('[[num_rlt]]', { size: 22 }), { jc: 'right', spacingBefore: 10 }),
       ], {
         align: 'right', vAlign: 'bottom',
         borders: { top: B_NONE, bottom: B_MED, left: B_NONE, right: B_NONE },
