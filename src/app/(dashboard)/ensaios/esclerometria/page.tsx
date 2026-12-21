@@ -366,7 +366,7 @@ export default function EsclerometriaPage() {
     });
 
   // Lê arquivo de imagem como base64 + dimensões (com compressão para reduzir payload)
-  const lerImagemComDimensoes = (file: File | null | undefined): Promise<{ base64: string; width: number; height: number; contentType: string }> =>
+  const lerImagemComDimensoes = (file: File | null | undefined, MAX = 1200, qualidade = 0.82): Promise<{ base64: string; width: number; height: number; contentType: string }> =>
     new Promise((resolve) => {
       if (!file || !(file instanceof Blob)) { resolve({ base64: '', width: 0, height: 0, contentType: 'image/jpeg' }); return; }
       const reader = new FileReader();
@@ -374,8 +374,7 @@ export default function EsclerometriaPage() {
         const dataUrl = reader.result as string;
         const img = new window.Image();
         img.onload = () => {
-          // Redimensiona para no máximo 1200px mantendo proporção
-          const MAX = 1200;
+          // Redimensiona para no máximo MAX px mantendo proporção
           let { width, height } = img;
           if (width > MAX || height > MAX) {
             if (width > height) { height = Math.round(height * MAX / width); width = MAX; }
@@ -384,8 +383,8 @@ export default function EsclerometriaPage() {
           const canvas = document.createElement('canvas');
           canvas.width = width; canvas.height = height;
           canvas.getContext('2d')!.drawImage(img, 0, 0, width, height);
-          // JPEG com qualidade 0.82 para reduzir tamanho
-          const compressed = canvas.toDataURL('image/jpeg', 0.82);
+          // JPEG comprimido para reduzir tamanho
+          const compressed = canvas.toDataURL('image/jpeg', qualidade);
           resolve({ base64: compressed.split(',')[1] ?? '', width, height, contentType: 'image/jpeg' });
         };
         img.onerror = () => resolve({ base64: dataUrl.split(',')[1] ?? '', width: 800, height: 600, contentType: file.type });
@@ -411,7 +410,9 @@ export default function EsclerometriaPage() {
       // Se padrão, a URL do perfil é enviada para a route buscar server-side
       const respAssinaturaUrl = (!outroResp && userAssinatura) ? userAssinatura : '';
 
-      const payload = {
+      // Limite da Vercel (Hobby) é ~4,5 MB por requisição: recomprime as
+      // imagens em níveis progressivos até o JSON caber no orçamento.
+      const montarPayload = async (MAX: number, q: number) => ({
         rlt: cab.rlt,
         data: cab.data,
         cliente: cab.cliente,
@@ -432,13 +433,13 @@ export default function EsclerometriaPage() {
         motivacao: usarMotivacao ? motivacao : undefined,
         // Foto geral
         ...(usarFotoGeral && fotoGeralFile ? await (async () => {
-          const r = await lerImagemComDimensoes(fotoGeralFile);
+          const r = await lerImagemComDimensoes(fotoGeralFile, MAX, q);
           return { fotoGeralBase64: r.base64, fotoGeralContentType: r.contentType, fotoGeralWidth: r.width, fotoGeralHeight: r.height };
         })() : {}),
         // Croqui (N imagens)
         ...(usarCroqui && croquiImagens.length > 0 ? {
           croquiImagens: await Promise.all(croquiImagens.map(async (img) => {
-            const r = await lerImagemComDimensoes(img.file);
+            const r = await lerImagemComDimensoes(img.file, MAX, q);
             return { base64: r.base64, contentType: r.contentType, width: r.width, height: r.height, legenda: img.legenda };
           })),
         } : {}),
@@ -457,7 +458,8 @@ export default function EsclerometriaPage() {
                 dispersao: a.dispersao,
               };
               if (a.fotoFile) {
-                const r = await lerImagemComDimensoes(a.fotoFile);
+                // Memorial é impresso em 8×6 cm: limita a resolução já no 1º nível
+                const r = await lerImagemComDimensoes(a.fotoFile, Math.min(MAX, 1000), q);
                 base.fotoBase64 = r.base64;
                 base.fotoContentType = r.contentType;
                 base.fotoWidth = r.width;
@@ -466,16 +468,28 @@ export default function EsclerometriaPage() {
               return base;
             })
         ),
-      };
+      });
+
+      const LIMITE_BYTES = 4_000_000; // folga abaixo dos ~4,5 MB da Vercel
+      const NIVEIS: Array<[number, number]> = [[1200, 0.8], [1000, 0.7], [800, 0.6], [640, 0.5], [480, 0.45]];
+      let body = '';
+      for (const [max, q] of NIVEIS) {
+        body = JSON.stringify(await montarPayload(max, q));
+        if (new Blob([body]).size <= LIMITE_BYTES) break;
+      }
+      if (new Blob([body]).size > LIMITE_BYTES) {
+        throw new Error('As imagens anexadas excedem o limite de envio (4 MB) mesmo após compressão. Reduza a quantidade de fotos/croquis.');
+      }
 
       const res = await fetch('/api/ensaios/esclerometria/docx', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body,
       });
 
       if (!res.ok) {
         const json = await res.json().catch(() => ({}));
+        if (res.status === 413) throw new Error('Requisição muito grande para o servidor (413). Reduza a quantidade de fotos/croquis.');
         throw new Error(json.error ?? `Erro ${res.status}`);
       }
 

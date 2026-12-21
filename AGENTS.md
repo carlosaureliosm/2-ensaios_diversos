@@ -87,6 +87,7 @@ Commit e push só quando o usuário pedir explicitamente (e **sempre** validar c
 - **Tensão Ra (Aderência)** é calculada a partir de `cargaKgf` e **arredondada em 2 casas** antes de comparar com o limite (decisão do usuário: 60 kgf em placa Ø 5 cm = `0,30 MPa`, passa em `>= 0,30`).
 - **Header mobile:** `Header.tsx` já embute o `@media (max-width: 600px)` com `.header-*`/`.signout-text`/`.sb-u` para evitar overflow horizontal em 320–360px.
 - **Anti-zoom mobile:** inputs sem `font-size: 16px` no iOS dão zoom automático (coberto globalmente em `globals.css` + `viewport` em `layout.tsx`).
+- **Erro 413 na geração DOCX:** corpo JSON >4,5 MB (fotos em base64). Esclerometria recomprime as imagens em níveis até caber em 4 MB (`montarPayload` em `esclerometria/page.tsx`); replicar o padrão em módulos que enviem fotos no corpo.
 - **Build no Next 15:** `npm run dev` ignora erros de tipo que quebram `npx next build` na Vercel.
 
 ## Testes e build
