@@ -3,6 +3,7 @@ import PizZip from 'pizzip';
 import {
   formatarData,
   formatarRlt,
+  injetarCroquiMultiplo,
   injetarMemorial,
   sanitizarNomeArquivoDocx,
 } from './esclerometria';
@@ -41,6 +42,24 @@ describe('helpers DOCX de esclerometria', () => {
     expect(xml).toContain('Foto 1 — Pilar P1 &amp; P2 &lt;Bloco &quot;A&quot;&gt;');
     expect(xml).not.toContain('P1 & P2');
     expect(xml).toContain('<w:tblW w:w="10054" w:type="dxa"/>');
+  });
+
+  it('não duplica rId/docPr entre muitos croquis e o memorial', () => {
+    const zip = criarZipMinimo();
+    zip.file('word/document.xml', zip.file('word/document.xml')!.asText().replace(
+      '<w:body>',
+      '<w:body><w:p><w:r><w:t>CROQUI_PLACEHOLDER</w:t></w:r></w:p><w:p><w:r><w:t>Legenda</w:t></w:r></w:p>',
+    ));
+    const img = { buffer: Buffer.from([1]), contentType: 'image/png', width: 100, height: 80, legenda: 'C' };
+    injetarCroquiMultiplo(zip, Array.from({ length: 8 }, () => img));
+    injetarMemorial(zip, Array.from({ length: 4 }, () => ({ buffer: Buffer.from([1]), contentType: 'image/png', largura: 8, altura: 6, legenda: 'M' })));
+
+    const rels = zip.file('word/_rels/document.xml.rels')!.asText();
+    const ids = [...rels.matchAll(/Id="(rId\d+)"/g)].map(m => m[1]);
+    expect(new Set(ids).size).toBe(ids.length);
+    const docPr = [...zip.file('word/document.xml')!.asText().matchAll(/docPr id="(\d+)"/g)].map(m => m[1]);
+    expect(docPr).toHaveLength(12);
+    expect(new Set(docPr).size).toBe(12);
   });
 
   it('sanitiza nome de arquivo para Content-Disposition sem quebrar cabeçalho', () => {

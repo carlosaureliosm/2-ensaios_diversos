@@ -222,16 +222,17 @@ export function injetarCroquiMultiplo(
 ): void {
   if (imagens.length === 0) return;
 
+  // IDs a partir de 1100: o memorial usa 910+i e colidia com 904+i a partir de 7 croquis.
   imagens.forEach((img, i) => {
-    registrarImagem(zip, img.buffer, img.contentType, `croqui_elementos_${i + 1}`, `rId${904 + i}`);
+    registrarImagem(zip, img.buffer, img.contentType, `croqui_elementos_${i + 1}`, `rId${1100 + i}`);
   });
 
   const cx = cmParaEmu(15);
 
   let blocos = '';
   imagens.forEach((img, i) => {
-    const rId = `rId${904 + i}`;
-    const docPrId = 904 + i;
+    const rId = `rId${1100 + i}`;
+    const docPrId = 1100 + i;
     const cy = Math.round(cx * img.height / img.width);
     const drawing = buildDrawingXml(rId, docPrId, `CroquiElementos${i + 1}`, cx, cy);
 
